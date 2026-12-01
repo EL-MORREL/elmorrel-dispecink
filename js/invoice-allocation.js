@@ -1,7 +1,7 @@
 import {hours,localDate} from './data.js?v=workspace-2';
-import {purchaseShares} from './purchase-shares.js?v=workspace-2';
+import {purchaseShares} from './purchase-shares.js?v=returns-1';
 import {warrantyWork,warrantyPurchases} from './warranty-data.js?v=workspace-2';
-import {costReport} from './costs.js?v=overhead-categories-1';
+import {costReport} from './costs.js?v=returns-1';
 export const invoiceWork=s=>warrantyWork(s,[...s.attendance.filter(a=>a.end).map(a=>({sourceId:a.id,sourceType:'attendance',worker:a.worker,job:a.job,date:localDate(a.start),hours:hours(a)})),...(s.extras?.historicalHours||[]).map(a=>({sourceId:a.id,sourceType:'historical',worker:a.worker_id,job:a.job_id,date:a.date,hours:Number(a.hours)}))],{billable:true});
 export function inferredInvoiceLines(s,data,e){
  const items=e.line_items||[],known=items.filter(i=>i.category&&i.category!=='unclassified');

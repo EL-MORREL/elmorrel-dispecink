@@ -1,7 +1,7 @@
-import {inferredInvoiceLines} from './invoice-allocation.js?v=period-finance-1';
+import {inferredInvoiceLines} from './invoice-allocation.js?v=returns-1';
 import {warrantyWork,warrantyPurchases} from './warranty-data.js?v=workspace-2';
-import {purchaseShares} from './purchase-shares.js?v=workspace-2';
-import {costReport} from './costs.js?v=overhead-categories-1';
+import {purchaseShares} from './purchase-shares.js?v=returns-1';
+import {costReport} from './costs.js?v=returns-1';
 import {esc,localDate,hours} from './data.js?v=workspace-2';
 export const categories=[['labor','Práce'],['material','Materiál'],['transport','Doprava'],['other','Ostatní'],['unclassified','Nerozčleněno']];
 export const categoryList=data=>data?.categories?.length?data.categories.map(c=>[c.id,c.name]):categories;

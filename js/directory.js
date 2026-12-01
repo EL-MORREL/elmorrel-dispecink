@@ -1,5 +1,5 @@
 import {client,operations,decode} from './connection.js?v=shared-groups-1';
-import {mergeDraft,versionConflict} from './save-guard.js?v=conflict-preserve-2';
+import {mergeDraft,versionConflict} from './save-guard.js?v=returns-1';
 import {esc,safeUrl} from './data.js?v=workspace-2';
 import {jobPicker} from './job-picker.js?v=picker-dismiss-1';
 const roles={customer:'Zákazník',supplier:'Dodavatel',partner:'Spolupracující firma'};

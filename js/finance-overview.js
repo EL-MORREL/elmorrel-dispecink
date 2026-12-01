@@ -1,10 +1,10 @@
 import {matchesCustomer,customerMarkup,jobLabel} from './job-customer.js?v=office-workflow-1';
-import {missingCategoryNotice} from './purchase-category-check.js?v=missing-category-1';
+import {missingCategoryNotice} from './purchase-category-check.js?v=returns-1';
 import {warrantyWork,warrantyPurchases} from './warranty-data.js?v=workspace-2';
-import {categoryComparisonMarkup} from './finance-categories.js?v=period-finance-1';
-import {purchaseShares} from './purchase-shares.js?v=workspace-2';
+import {categoryComparisonMarkup} from './finance-categories.js?v=returns-1';
+import {purchaseShares} from './purchase-shares.js?v=returns-1';
 import {esc,safeColor,localDate,hours} from './data.js?v=workspace-2';
-import {costReport} from './costs.js?v=overhead-categories-1';
+import {costReport} from './costs.js?v=returns-1';
 export const money=n=>n===null||!Number.isFinite(n)?'—':new Intl.NumberFormat('cs-CZ',{style:'currency',currency:'CZK',maximumFractionDigits:0}).format(n);
 export const financeButton=(a,label,id='',job='')=>`<button type="button" data-finance="${a}" data-id="${esc(id)}" data-job="${esc(job)}">${label}</button>`;
 export function financeMetrics(s,data){

@@ -1,4 +1,4 @@
-import {installBilledChanges} from './billed-job-changes.js?v=billing-noise-2';
+import {installBilledChanges} from './billed-job-changes.js?v=returns-1';
 import {client} from './connection.js?v=shared-groups-1';
 import {attendanceChecks} from './checks.js?v=partial-overlap-1';
 import {icon} from './icons.js?v=workspace-2';
