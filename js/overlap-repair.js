@@ -1,11 +1,15 @@
 import {replacementButton} from './attendance-replace.js?v=workspace-2';
 import {esc,localDate,time} from './data.js?v=workspace-2';
+const overlapDayFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague'});
 export function attendanceOverlaps(rows,from,to){
  const minute=v=>Math.floor(Date.parse(v)/60000)*60000;
- const out=[],groups=new Map(),date=s=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Prague'}).format(new Date(s));
+ const out=[],groups=new Map(),date=s=>overlapDayFormatter.format(new Date(s));
  for(const r of rows){if(!groups.has(r.worker))groups.set(r.worker,[]);groups.get(r.worker).push(r)}
  for(const group of groups.values()){group.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start)||a.id.localeCompare(b.id));for(let i=0;i<group.length;i++)for(let k=i+1;k<group.length;k++){
- const a=group[i],b=group[k],start=Math.max(minute(a.start),minute(b.start));
+ const a=group[i],b=group[k];
+ // Later starts cannot overlap a finished interval once its end is reached.
+ if(a.end&&minute(b.start)>=minute(a.end))break;
+ const start=Math.max(minute(a.start),minute(b.start));
  // An unfinished shift has no known duration. Report it separately, never as a proven overlap.
  const uncertain=!a.end||!b.end;if(uncertain&&date(a.start)!==date(b.start))continue;
  const end=Math.min(a.end?minute(a.end):Infinity,b.end?minute(b.end):Infinity);if(!(start<end))continue;

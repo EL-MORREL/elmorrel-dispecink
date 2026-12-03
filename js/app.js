@@ -9,7 +9,7 @@ import {customerMarkup,customerName,jobLabel,informationButton} from './job-cust
 import {calendarOffsets} from './plan-calendar.js?v=customer-calendar-1';
 import {installPrivateTrips} from './private-trips.js?v=private-trips-1';
 import {capturePageView} from './stable-view.js?v=period-finance-1';
-import {installNotifications} from './notifications.js?v=returns-1';
+import {installNotifications} from './notifications.js?v=fast-checks-1';
 import {installDirectory} from './directory.js?v=returns-1';
 import './search-filters.js?v=office-workflow-1';
 import {installWarranty} from './warranty-ui.js?v=returns-1';

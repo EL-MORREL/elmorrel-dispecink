@@ -1,11 +1,19 @@
 import {replacementButton} from './attendance-replace.js?v=workspace-2';
 import {esc,localDate,time} from './data.js?v=workspace-2';
 import {pragueToday} from './arrival-order.js?v=office-workflow-1';
-export function missingAttendance(state,a){
- if(!a?.worker||a.date>=pragueToday())return null;
- const rows=state.attendance.filter(t=>t.worker===a.worker&&t.job===a.job&&localDate(t.start)===a.date);
+const attendanceKey=(worker,job,date)=>JSON.stringify([worker,job,date]);
+// Build once for a bulk check; never retain this index across data changes.
+export function missingAttendanceIndex(state){
+ const rows=new Map(),historical=new Set();
+ for(const row of state.attendance){const key=attendanceKey(row.worker,row.job,localDate(row.start));if(!rows.has(key))rows.set(key,[]);rows.get(key).push(row);}
+ for(const row of state.extras?.historicalHours||[])historical.add(attendanceKey(row.worker_id,row.job_id,row.date));
+ return {rows,historical};
+}
+export function missingAttendance(state,a,today=pragueToday(),index=null){
+ if(!a?.worker||a.date>=today)return null;
+ const key=attendanceKey(a.worker,a.job,a.date),rows=index?(index.rows.get(key)||[]):state.attendance.filter(t=>t.worker===a.worker&&t.job===a.job&&localDate(t.start)===a.date);
  const open=rows.find(t=>!t.end);if(open)return {record:open};
- if(rows.length||(state.extras?.historicalHours||[]).some(t=>t.worker_id===a.worker&&t.job_id===a.job&&t.date===a.date))return null;
+ if(rows.length||(index?index.historical.has(key):(state.extras?.historicalHours||[]).some(t=>t.worker_id===a.worker&&t.job_id===a.job&&t.date===a.date)))return null;
  return {record:null};
 }
 export function missingAttendanceMarkup(state,a,manager){const missing=manager&&missingAttendance(state,a);return missing?'<div class="warning" style="padding:8px"><strong>'+ (missing.record?'Chybí odchod':'Chybí příchod a odchod')+'</strong><br><button type="button" class="secondary" data-missing-attendance="'+esc(a.id)+'">Doplnit / podle kolegy</button></div>':'';}
