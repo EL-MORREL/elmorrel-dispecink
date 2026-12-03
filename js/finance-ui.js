@@ -25,7 +25,20 @@ export function installFinance(ctx){
  function mount(){const content=document.getElementById('content');if(dialog.parentElement!==content)content.replaceChildren(dialog)}
  function reset(){generation++;data=null;selected=workerId=from=to=search=customer='';summary=false;tab='budget';dialog.replaceChildren()}
  async function begin(job='',worker=''){if(!ctx.admin())return;const request=++generation;workerId=worker;selected=job;tab=job?'invoice':'budget';ctx.navigate('finance');shell('Finance zakázek','<p role="status">Načítám finance…</p>');try{const next=await ctx.read();if(request!==generation)return;data=next;render()}catch(e){if(request!==generation)return;shell('Finance zakázek',button('reload','Zkusit načíst znovu'));fail(e)}}
- async function open(job){if(!job&&data&&dialog.childNodes.length){ctx.navigate('finance');mount();const request=++generation,form=draftForm;try{const next=await ctx.read();if(request!==generation||form!==draftForm)return;if(form){if(form.refreshPurchases)form.refreshPurchases(next);}else{data=next;render()}}catch(e){if(request===generation)fail(e)}return}return begin(job||'')}
+ async function refresh(){
+  if(draftForm||dialog.querySelector('form:not(#finance-filters)'))return;
+  const request=++generation,view=dialog.firstChild,next=await ctx.read(data.version);
+  if(!next||request!==generation||draftForm||view!==dialog.firstChild)return;
+  const filters=dialog.querySelector('#finance-filters'),values=filters?new FormData(filters):null;
+  if(dialog.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea'))return;
+  const expanded=filters?.closest('details')?.open,y=window.scrollY;
+  data=next;render();const fresh=dialog.querySelector('#finance-filters');
+  if(fresh&&expanded!==undefined)fresh.closest('details').open=expanded;
+  if(filters&&fresh)fresh.replaceWith(filters);
+  if(dialog.isConnected)window.scrollTo(0,y);
+ }
+ async function open(job){if(!job&&data&&dialog.childNodes.length){ctx.navigate('finance');mount();void refresh().catch(fail);return}return begin(job||'')}
+
  async function worker(id){return begin('',id)}
  function render(){
   if(workerId){const w=ctx.state().workers.find(w=>w.id===workerId);shell('Hodinové náklady · '+esc(w?.name||''),`<p>Sazby platí od zvoleného dne. Pro novou sazbu přidejte záznam s novým datem.</p>${button('rate','Přidat sazbu')} ${(data.entries||[]).filter(e=>e.kind==='rate'&&e.worker_id===workerId).sort((a,b)=>b.valid_from.localeCompare(a.valid_from)).map(e=>`<article class="finance-record"><strong>${esc(e.valid_from)} · ${money(Number(e.amount))}/h</strong><p>${esc(e.note)}</p>${button('rate','Upravit',e.id)} ${button('delete','Smazat',e.id)}</article>`).join('')||'<p>Sazba zatím není zadaná.</p>'}`);return}
