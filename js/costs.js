@@ -1,3 +1,4 @@
+import {manualCostTotal} from './manual-costs.js?v=manual-costs-1';
 import {warrantyWork,warrantyPurchases} from './warranty-data.js?v=workspace-2';
 import {purchaseShares} from './purchase-shares.js?v=returns-1';
 export function costReport(state,finance,from,to){
@@ -30,8 +31,9 @@ export function costReport(state,finance,from,to){
   const invoices=entries.filter(e=>e.kind==='invoice'&&e.job_id===j.id);j.invoiced=invoices.reduce((n,e)=>n+Number(e.amount),0);
   j.periodInvoiced=invoices.filter(e=>e.dates.every(d=>d>=from&&d<=to)).reduce((n,e)=>n+Number(e.amount),0);
   j.partialInvoice=invoices.some(e=>e.dates.some(d=>d>=from&&d<=to)&&!e.dates.every(d=>d>=from&&d<=to));
-  j.actualResult=j.missingRates?null:j.periodInvoiced-j.actualCost-j.actualOverhead-j.purchaseCost;
-  j.plannedResult=j.missingRates||j.price===null?null:j.price-j.plannedCost-j.plannedOverhead-j.purchaseCost;
+  j.manualCost=invoices.filter(e=>e.valid_from>=from&&e.valid_from<=to).reduce((n,e)=>n+manualCostTotal(e),0);
+  j.actualResult=j.missingRates?null:j.periodInvoiced-j.actualCost-j.actualOverhead-j.purchaseCost-j.manualCost;
+  j.plannedResult=j.missingRates||j.price===null?null:j.price-j.plannedCost-j.plannedOverhead-j.purchaseCost-j.manualCost;
  }
  return {jobs:[...result.values()],workers:[...workers.values()],issues,pools};
 }
