@@ -1,11 +1,11 @@
-import {confirmAttendanceTimeEdit,preserveAttendancePrecision} from './attendance-time-edit.js?v=boundary-batch-1';
+import {confirmAttendanceTimeEdit,preserveAttendancePrecision} from './attendance-time-edit.js?v=boundary-batch-2';
 import {confirmCorrectionResolution} from './correction-resolution.js?v=1';
 import {workerActiveOn} from './worker-periods.js?v=dates-only-1';
 import {readPrivateTrips,installPrivateTripOverview} from './private-trip-report.js?v=private-trip-report-1';
 import './sidebar-layout.js?v=sidebar-layout-1';
 import {confirmAttendanceTransition} from './attendance-transition.js?v=transition-2';
 import {showWorkerRates} from './worker-rates.js?v=current-rates-1';
-import {affectedClosedDays,confirmClosedAttendance} from './closed-attendance.js?v=transition-1';
+import {affectedClosedDays,confirmClosedAttendance} from './closed-attendance.js?v=boundary-batch-2';
 import {customerMarkup,customerName,jobLabel,informationButton} from './job-customer.js?v=office-workflow-1';
 import {calendarOffsets} from './plan-calendar.js?v=customer-calendar-1';
 import {installPrivateTrips} from './private-trips.js?v=private-trips-1';
@@ -285,7 +285,7 @@ async function saveArrivalDriver(action,p){const {error}=await client.rpc('saas_
 document.addEventListener('change',e=>{if(e.target.name==='job'&&['arrive','switch'].includes(dialogMode)){const box=$('fields').querySelector('.arrival-driver');if(box){$('fields').querySelector('.arrival-absence')?.remove();box.outerHTML=arrivalDriverMarkup(state,me,e.target.value,pragueToday())}}});
 async function runAttendanceTimeEdit(a,p){
  const old=state.attendance.find(t=>t.id===(p.attendance||p.id));
- if(!old||!(a==='direct_time'||a==='admin_record'&&p.action==='attendance_update')||old.worker!==p.worker||Date.parse(old.start)===Date.parse(p.start))return false;
+ if(!old||!(a==='direct_time'||a==='admin_record'&&p.action==='attendance_update')||old.worker!==p.worker||(Date.parse(old.start)===Date.parse(p.start)&&old.end===p.end))return false;
  if(saving)throw Error('Počkejte na uložení.');saving=true;
  const version=remote.snapshot.company.version;
  try{
@@ -295,7 +295,7 @@ async function runAttendanceTimeEdit(a,p){
   entries=entries.map(x=>confirmCorrectionResolution(state,'direct_time',x));
   const affected=entries.flatMap(x=>affectedClosedDays(state,'direct_time',x)).filter((x,i,all)=>all.findIndex(y=>y.job===x.job&&y.date===x.date)===i);
   if(affected.length){const reason=await confirmClosedAttendance(state,affected,p.reason);if(reason===null)throw Error('Změny nebyly uloženy. Rozepsané údaje zůstaly ve formuláři.');entries=entries.map(x=>({...x,reason}));}
-  const {error}=await client.rpc('saas_attendance_time_batch',{c:remote.companyId,expected_version:version,entries,confirm_unlock:affected.length>0});
+  const {error}=await client.rpc('saas_attendance_time_batch_v2',{c:remote.companyId,expected_version:version,entries,confirm_unlock:affected.length>0});
   if(error)throw Object.assign(Error(error.message),{code:error.code});
   adopt(await remote.refresh());render();message('Docházka uložena pro '+entries.length+' pracovníků.'+(affected.length?' Změny vyfakturovaných podkladů jsou v upozorněních.':''));return true;
  }catch(e){try{adopt(await remote.refresh())}catch{}throw e}finally{saving=false}
