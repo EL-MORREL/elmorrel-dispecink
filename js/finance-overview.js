@@ -2,16 +2,16 @@ import {manualCosts,manualCostTotal} from './manual-costs.js?v=manual-costs-1';
 import {matchesCustomer,customerMarkup,jobLabel} from './job-customer.js?v=office-workflow-1';
 import {missingCategoryNotice} from './purchase-category-check.js?v=returns-1';
 import {warrantyWork,warrantyPurchases} from './warranty-data.js?v=workspace-2';
-import {categoryComparisonMarkup} from './finance-categories.js?v=manual-costs-1';
+import {categoryComparisonMarkup} from './finance-categories.js?v=customer-month-1';
 import {purchaseShares} from './purchase-shares.js?v=returns-1';
 import {esc,safeColor,localDate,hours} from './data.js?v=workspace-2';
-import {costReport} from './costs.js?v=manual-costs-1';
+import {costReport,overheadFor} from './costs.js?v=customer-month-1';
 export const money=n=>n===null||!Number.isFinite(n)?'—':new Intl.NumberFormat('cs-CZ',{style:'currency',currency:'CZK',maximumFractionDigits:0}).format(n);
 export const financeButton=(a,label,id='',job='')=>`<button type="button" data-finance="${a}" data-id="${esc(id)}" data-job="${esc(job)}">${label}</button>`;
 export function financeMetrics(s,data){
  const whole=costReport(s,data,'1900-01-01','9999-12-31'),rates=data.entries.filter(e=>e.kind==='rate').sort((a,b)=>b.valid_from.localeCompare(a.valid_from));
  const actual=warrantyWork(s,s.attendance.filter(a=>a.end).map(a=>({sourceId:a.id,sourceType:'attendance',worker:a.worker,job:a.job,date:localDate(a.start),hours:hours(a)})).concat((s.extras.historicalHours||[]).map(a=>({sourceId:a.id,sourceType:'historical',worker:a.worker_id,job:a.job_id,date:a.date,hours:Number(a.hours)}))),{billable:true});
- const byDay=new Map();for(const r of actual){const key=r.job+'|'+r.date,day=byDay.get(key)||{cost:0,hours:0,missing:false};const rate=rates.find(e=>e.worker_id===r.worker&&e.valid_from<=r.date),pool=whole.pools.get('actual'+r.date.slice(0,7));day.hours+=r.hours;day.cost+=(rate?Number(rate.amount)*r.hours:0)+(pool?.hours?pool.cost*r.hours/pool.hours:0);day.missing||=(!rate&&r.hours>0)||!!pool?.missing;byDay.set(key,day)}
+ const byDay=new Map();for(const r of actual){const key=r.job+'|'+r.date,day=byDay.get(key)||{cost:0,hours:0,missing:false};const rate=rates.find(e=>e.worker_id===r.worker&&e.valid_from<=r.date),pool=overheadFor(whole,r.job,r.date,r.hours);day.hours+=r.hours;day.cost+=(rate?Number(rate.amount)*r.hours:0)+(pool.cost);day.missing||=(!rate&&r.hours>0)||!!pool?.missing;byDay.set(key,day)}
  return whole.jobs.map(j=>{const invoices=data.entries.filter(e=>e.kind==='invoice'&&e.job_id===j.id),days=new Set(invoices.flatMap(e=>e.dates||[]));let cost=0,missing=false;for(const d of days){const r=byDay.get(j.id+'|'+d);if(r){cost+=r.cost;missing||=r.missing}}cost+=warrantyPurchases(s,purchaseShares(data),{billable:true}).filter(p=>!p.is_overhead&&p.job_id===j.id&&invoices.some(i=>i.id===p.invoice_id)).reduce((n,p)=>n+Number(p.amount),0);cost+=invoices.reduce((n,e)=>n+manualCostTotal(e),0);const profit=invoices.length&&!missing&&!j.overhead?j.invoiced-cost-j.warrantyCost:null;return {...j,billedProfit:profit,billedMargin:profit!==null&&j.invoiced>0?profit/j.invoiced*100:null,plannedMargin:j.plannedResult!==null&&j.price>0?j.plannedResult/j.price*100:null,completion:!j.overhead&&j.price>0?j.invoiced/j.price*100:null}});
 }
 const pct=n=>n===null?'—':n.toLocaleString('cs-CZ',{maximumFractionDigits:1})+' %';

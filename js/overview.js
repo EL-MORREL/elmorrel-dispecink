@@ -1,7 +1,7 @@
 import {attendancePromptsMarkup} from './attendance-followup.js?v=overview-prompts-1';
 import {customerMarkup,jobLabel,informationButton} from './job-customer.js?v=office-workflow-1';
 import {capturePageView} from './stable-view.js?v=period-finance-1';
-import {periodSummary,periodFinance} from './period-summary.js?v=returns-1';
+import {periodSummary,periodFinance} from './period-summary.js?v=customer-month-1';
 import {driverMarkup} from './driver-labels.js?v=workspace-2';
 import {fuelDate} from './fuel-filters.js?v=workspace-2';
 import {allocationsOf} from './purchase-shares.js?v=returns-1';
@@ -12,7 +12,7 @@ import {avatar,teamMarkup,plannedTime} from './daily-details.js?v=workspace-2';
 import {contactMarkup} from './plan-usability.js?v=workspace-2';
 import {jobNotes} from './job-tools.js?v=missing-party-filter-1';
 import {arrivalReviewMarkup} from './arrival-review.js?v=workspace-2';
-import {financeMetrics,money} from './finance-overview.js?v=manual-costs-1';
+import {financeMetrics,money} from './finance-overview.js?v=customer-month-1';
 export function greeting(name=''){
  const first=name.trim().split(/\s+/)[0],names={Jakub:'Jakube',Radek:'Radku',Petr:'Petře',Jan:'Jane',Martin:'Martine',Jaroslav:'Jaroslave',Daniel:'Danieli',Jonáš:'Jonáši',Jiří:'Jiří',Tomáš:'Tomáši',Pavel:'Pavle',Josef:'Josefe',Lukáš:'Lukáši',Michal:'Michale',David:'Davide',Ondřej:'Ondřeji',Václav:'Václave',Anna:'Anno',Eva:'Evo',Jana:'Jano',Lucie:'Lucie'};
  return names[first]?'Dobrý den, '+names[first]:'Dobrý den';

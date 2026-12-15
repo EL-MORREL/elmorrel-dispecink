@@ -1,5 +1,5 @@
 import {jobLabel,customerJobs} from './job-customer.js?v=office-workflow-1';
-import {costReport} from './costs.js?v=manual-costs-1';
+import {costReport} from './costs.js?v=customer-month-1';
 import {esc,localDate,hours} from './data.js?v=workspace-2';
 import {jobPicker} from './job-picker.js?v=picker-dismiss-1';
 export function installWarranty(ctx){

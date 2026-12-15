@@ -1,8 +1,8 @@
 import {manualCosts} from './manual-costs.js?v=manual-costs-1';
-import {inferredInvoiceLines} from './invoice-allocation.js?v=manual-costs-1';
+import {inferredInvoiceLines} from './invoice-allocation.js?v=customer-month-1';
 import {warrantyWork,warrantyPurchases} from './warranty-data.js?v=workspace-2';
 import {purchaseShares} from './purchase-shares.js?v=returns-1';
-import {costReport} from './costs.js?v=manual-costs-1';
+import {costReport,overheadFor} from './costs.js?v=customer-month-1';
 import {esc,localDate,hours} from './data.js?v=workspace-2';
 export const categories=[['labor','Práce'],['material','Materiál'],['transport','Doprava'],['other','Ostatní'],['unclassified','Nerozčleněno']];
 export const categoryList=data=>data?.categories?.length?data.categories.map(c=>[c.id,c.name]):categories;
@@ -17,7 +17,7 @@ export function categoryComparison(s,data,job){
  const report=costReport(s,data,'1900-01-01','9999-12-31'),metric=report.jobs.find(j=>j.id===job),rates=(data.entries||[]).filter(e=>e.kind==='rate').sort((a,b)=>b.valid_from.localeCompare(a.valid_from));let missing=false;
  if(metric){rows.get('labor').cost+=metric.actualCost;for(const [key,amount] of Object.entries(metric.actualOverheadCategories||{})){const row=rows.get(key)||rows.get('unclassified');row.cost+=amount;row.allocatedOverhead+=amount;}}
  const actual=warrantyWork(s,s.attendance.filter(a=>a.end).map(a=>({sourceId:a.id,sourceType:'attendance',job:a.job,worker:a.worker,date:localDate(a.start),hours:hours(a)})).concat((s.extras?.historicalHours||[]).map(a=>({sourceId:a.id,sourceType:'historical',job:a.job_id,worker:a.worker_id,date:a.date,hours:Number(a.hours)})))).filter(a=>a.job===job);
- for(const a of actual.filter(a=>a.warranty||days.has(a.date))){const rate=rates.find(r=>r.worker_id===a.worker&&r.valid_from<=a.date),pool=report.pools.get('actual'+a.date.slice(0,7));rows.get('labor').billedCost+=(rate?Number(rate.amount):0)*a.hours;if(!metric?.overhead&&pool?.hours)for(const [key,amount] of Object.entries(pool.categories||{}))(rows.get(key)||rows.get('unclassified')).billedCost+=amount*a.hours/pool.hours;missing||=a.hours>0&&!rate||!metric?.overhead&&!!pool?.missing;}
+ for(const a of actual.filter(a=>a.warranty||days.has(a.date))){const rate=rates.find(r=>r.worker_id===a.worker&&r.valid_from<=a.date),pool=overheadFor(report,a.job,a.date,a.hours);rows.get('labor').billedCost+=(rate?Number(rate.amount):0)*a.hours;if(!metric?.overhead)for(const [key,amount] of Object.entries(pool.categories||{}))(rows.get(key)||rows.get('unclassified')).billedCost+=amount;missing||=a.hours>0&&!rate||!metric?.overhead&&!!pool?.missing;}
  const unknown=rows.get('unclassified'),incomplete=Math.abs(unknown.invoiced)>0.005||unknown.billedCost>0.005;
  for(const r of rows.values()){r.profit=metric?.overhead||missing||incomplete||!invoices.length?null:r.invoiced-r.billedCost;r.margin=r.profit!==null&&r.invoiced>0?r.profit/r.invoiced*100:null;}
  return {hasOffer:entries.some(e=>e.kind==='budget'),rows:[...rows.values()],missing,missingActual:!!metric?.missingRates,incomplete,overhead:!!metric?.overhead};
